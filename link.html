@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Make a client link · The Blueprint · LUNEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400&family=Science+Gothic:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-heading: 'Exo 2', -apple-system, sans-serif;
+      --font-body: 'Science Gothic', -apple-system, sans-serif;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #b0bfd4;
+      --line: rgba(255, 255, 255, 0.14);
+      --cyan-soft: #67e8f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font: 300 0.9375rem/1.75 var(--font-body); letter-spacing: 0.02em; color: var(--text);
+      background: linear-gradient(180deg, #0d081a 0%, #07060d 45%, #060912 100%);
+    }
+    .topbar {
+      width: 100%; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(24, 10, 62, 0.9) 0%, rgba(11, 8, 28, 0.92) 55%, rgba(7, 14, 30, 0.92) 100%);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      width: 100%; height: 60px; padding: 0 clamp(16px, 3vw, 36px);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand img { height: 22px; width: auto; display: block; }
+    .topbar-label { font-size: 0.8125rem; color: var(--muted); }
+
+    main { width: min(760px, calc(100% - 40px)); margin: 0 auto; padding: 64px 0 80px; }
+    h1 {
+      font: 300 clamp(2rem, 4.5vw, 2.5rem)/1.12 var(--font-heading);
+      letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 14px;
+    }
+    .sub { color: var(--muted); margin: 0 0 40px; max-width: 58ch; font-weight: 300; }
+    .field-lbl { display: block; margin-bottom: 30px; color: var(--text-strong); font-weight: 300; }
+    .field-lbl span { display: block; font-size: 0.8125rem; color: var(--muted); font-weight: 300; margin-top: 4px; }
+    input[type="text"], input[type="url"] {
+      display: block; width: 100%; margin-top: 10px; padding: 0.85rem 1.05rem;
+      background: rgba(11, 10, 20, 0.85); color: var(--text-strong); border: 1px solid var(--line); border-radius: 6px;
+      font: 300 0.9375rem/1.6 var(--font-body); letter-spacing: 0.015em; outline: none; color-scheme: dark;
+      transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input:focus { border-color: rgba(34, 211, 238, 0.8); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14); }
+    @media (max-width: 760px) { input { font-size: 16px; } }
+
+    .segmented {
+      display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(168, 85, 247, 0.45); background: rgba(11, 10, 20, 0.85);
+    }
+    @media (max-width: 480px) { .segmented { grid-template-columns: 1fr; } }
+    .seg-opt {
+      position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;
+      cursor: pointer; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-opt + .seg-opt { border-left: 1px solid var(--line); }
+    @media (max-width: 480px) { .seg-opt + .seg-opt { border-left: 0; border-top: 1px solid var(--line); } }
+    .seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg-opt b { font-weight: 400; color: var(--text-strong); }
+    .seg-opt small { font-size: 0.8125rem; color: var(--muted); font-weight: 300; line-height: 1.5; }
+    .seg-opt:hover { background: rgba(255, 255, 255, 0.03); }
+    .seg-opt:has(input:checked) { background: linear-gradient(180deg, rgba(12, 52, 72, 0.75), rgba(10, 38, 56, 0.75)); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.75); }
+    .seg-opt:has(input:checked) b { color: var(--cyan-soft); }
+    .seg-opt:has(input:focus-visible) { outline: 2px solid var(--cyan-soft); outline-offset: -2px; }
+
+    .out-lbl { margin: 28px 0 8px; font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+    output {
+      display: block; word-break: break-all; padding: 14px 18px; margin: 0 0 18px; border-radius: 6px;
+      border: 1px solid rgba(34, 211, 238, 0.55); background: linear-gradient(180deg, rgba(12, 52, 72, 0.6), rgba(10, 38, 56, 0.6));
+      color: var(--cyan-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    button {
+      --cut: 10px; position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.62rem 1.8rem; border: 0; cursor: pointer; color: var(--text-strong);
+      font: 300 0.9375rem var(--font-body); letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #a21cf0 0%, #6d28d9 40%, #38bdf8 85%, #f8fafc 100%);
+      clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut) * 2.2) 100%, 0 100%, 0 calc(var(--cut) * 1.6));
+      transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button::before {
+      content: ''; position: absolute; inset: 1.5px; z-index: -1;
+      background: linear-gradient(90deg, #4c0a8c 0%, #3b1a9e 45%, #0b4f93 100%);
+      clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, 100% calc(100% - var(--cut) + 1px), calc(100% - var(--cut) * 2.2 + 1px) 100%, 0 100%, 0 calc(var(--cut) * 1.6 - 1px));
+    }
+    button:hover { filter: brightness(1.16); transform: translateY(-1px); }
+    a.preview {
+      color: var(--cyan-soft); text-decoration: underline; text-underline-offset: 4px; font-size: 0.9375rem;
+    }
+    a.preview:hover { color: var(--text-strong); }
+    button:focus-visible, a.preview:focus-visible { outline: 2px solid var(--cyan-soft); outline-offset: 3px; }
+    .note { margin-top: 32px; font-size: 0.8125rem; color: var(--muted); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><img src="assets/LUNEC1.svg" alt="LUNEC"></div>
+      <span class="topbar-label">Client link generator</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>Make a client link</h1>
+    <p class="sub">Choose the questionnaire edition and enter your client's details, then copy the link into your email. Nothing here is saved or sent anywhere.</p>
+
+    <div class="field-lbl">
+      Questionnaire edition
+      <div class="segmented" role="radiogroup" aria-label="Questionnaire edition">
+        <label class="seg-opt">
+          <input type="radio" name="edition" value="first-time" checked>
+          <b>First-time business</b>
+          <small>Starter portfolio, early testimonials, Phase 1 launch focus</small>
+        </label>
+        <label class="seg-opt">
+          <input type="radio" name="edition" value="established">
+          <b>Established business</b>
+          <small>Featured commissions, client reviews, existing site and redirects</small>
+        </label>
+      </div>
+    </div>
+
+    <label class="field-lbl">Client or business name<span>Optional. Labels their submission and keeps their autosaved draft separate</span><input type="text" id="client" autocomplete="off" placeholder="e.g. Audrey Thorne"></label>
+    <label class="field-lbl">Shared folder link<span>Optional. Google Drive or Dropbox link starting with https://</span><input id="folder" type="url" placeholder="https://"></label>
+
+    <p class="out-lbl">Their personal link</p>
+    <output id="out"></output>
+    <div class="actions">
+      <button type="button" id="copy">Copy link</button>
+      <a class="preview" id="open" target="_blank" rel="noopener">Preview form ↗</a>
+    </div>
+    <p class="note">Each client's answers autosave in their own browser, kept separate by the client name and edition in the link.</p>
+  </main>
+
+  <script>
+    (function () {
+      var base = location.protocol === 'file:' || !location.origin || location.origin === 'null'
+        ? 'index.html'
+        : location.href.replace(/\/link(\.html)?(\?.*)?$/i, '/');
+      var ids = ['client', 'folder'];
+      var out = document.getElementById('out');
+      var open = document.getElementById('open');
+
+      function selectedEdition() {
+        var checked = document.querySelector('input[name="edition"]:checked');
+        return checked ? checked.value : 'first-time';
+      }
+
+      function build() {
+        var p = new URLSearchParams();
+        if (selectedEdition() === 'established') p.set('edition', 'established');
+        ids.forEach(function (id) {
+          var v = document.getElementById(id).value.trim();
+          if (v) p.set(id, v);
+        });
+        var qs = p.toString();
+        var url = base + (qs ? '?' + qs : '');
+        out.textContent = url;
+        open.href = url;
+        return url;
+      }
+
+      ids.forEach(function (id) { document.getElementById(id).addEventListener('input', build); });
+      document.querySelectorAll('input[name="edition"]').forEach(function (r) { r.addEventListener('change', build); });
+      document.getElementById('copy').addEventListener('click', function () {
+        var url = build();
+        var btn = this;
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+          .then(function () { btn.textContent = 'Copied'; }, function () { btn.textContent = 'Select and copy above'; });
+        setTimeout(function () { btn.textContent = 'Copy link'; }, 2000);
+      });
+      build();
+    })();
+  </script>
+</body>
+</html>

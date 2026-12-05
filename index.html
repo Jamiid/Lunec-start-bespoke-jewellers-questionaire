@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Blueprint · Client Questionnaire · LUNEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400&family=Science+Gothic:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-heading: 'Exo 2', -apple-system, sans-serif;
+      --font-body: 'Science Gothic', -apple-system, sans-serif;
+      --text-h2: 1.5rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+      --bg: #07060d;
+      --surface-subtle: rgba(255, 255, 255, 0.025);
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #b0bfd4;
+      --line: rgba(255, 255, 255, 0.13);
+      --line-soft: rgba(255, 255, 255, 0.08);
+      --cyan: #22d3ee;
+      --cyan-soft: #67e8f9;
+      --violet: #a855f7;
+      --gold: #e5a93c;
+      --topbar-h: 60px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h) + 28px); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh;
+      font: 300 var(--text-body)/1.75 var(--font-body);
+      letter-spacing: 0.02em;
+      color: var(--text); background: var(--bg);
+    }
+    ::selection { background: rgba(34, 211, 238, 0.28); color: #cffafe; }
+    h1, h2 { font-family: var(--font-heading); font-weight: 300; margin: 0; color: var(--text-strong); }
+    b, strong { font-weight: 400; color: var(--text-strong); }
+    i { font-style: normal; color: var(--muted); font-weight: 300; }
+    a { color: var(--cyan-soft); }
+    [hidden] { display: none !important; }
+
+    /* Background (LUNEC obsidian vault with soft ambient pools) */
+    .bg {
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse 70% 42% at 50% 0%, rgba(76, 29, 149, 0.34) 0%, transparent 65%),
+        radial-gradient(ellipse 35% 40% at 92% 35%, rgba(139, 31, 224, 0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 35% at 8% 72%, rgba(217, 181, 106, 0.08) 0%, transparent 70%),
+        linear-gradient(180deg, #0c0716 0%, #08050f 24%, #05050b 58%, #060a13 100%);
+    }
+    .bg-grid {
+      position: absolute; inset: 0; opacity: 0.28;
+      background-image:
+        linear-gradient(to right, rgba(229, 169, 60, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.1) 1px, transparent 1px);
+      background-size: 128px 128px; background-position: center top;
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 25%, transparent 100%);
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 25%, transparent 100%);
+    }
+
+    /* End-to-end sticky navigation bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; width: 100%;
+      background: linear-gradient(90deg, rgba(24, 10, 62, 0.9) 0%, rgba(11, 8, 28, 0.93) 55%, rgba(7, 14, 30, 0.93) 100%);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.32);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .topbar-inner {
+      width: 100%; height: var(--topbar-h);
+      padding: 0 clamp(16px, 3vw, 36px);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .brand img { height: 22px; width: auto; display: block; }
+    .topbar-status {
+      display: flex; align-items: center; gap: 20px; margin-left: auto;
+      font-size: var(--text-sm); color: var(--muted); white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ess-count { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+    .ess-count b { color: var(--gold); }
+    .ess-count.complete b { color: var(--cyan-soft); }
+    .save-state { font-size: var(--text-sm); color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .progress { width: 100%; height: 2px; background: rgba(255, 255, 255, 0.06); }
+    .progress span {
+      display: block; height: 100%; width: 0;
+      background: linear-gradient(90deg, #a855f7 0%, #6366f1 45%, #22d3ee 100%);
+      transition: width 240ms var(--ease);
+    }
+    @media (max-width: 640px) {
+      .hide-sm { display: none !important; }
+      .topbar-inner { gap: 12px; }
+      .brand img { height: 18px; }
+      .topbar-status { gap: 10px; }
+      .cta.cta-nav { padding: 0.44rem 1.05rem; }
+    }
+
+    /* Sidebar section index (wide screens) */
+    .index { display: none; }
+    @media (min-width: 1260px) {
+      .index {
+        display: block; position: fixed; top: calc(var(--topbar-h) + 52px);
+        left: clamp(16px, 3vw, 36px); width: 210px; z-index: 5;
+      }
+      .index ol { position: relative; list-style: none; margin: 0; padding: 6px 0; }
+      .index ol::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+        background: linear-gradient(180deg, rgba(217, 181, 106, 0) 0%, rgba(217, 181, 106, 0.5) 14%, rgba(168, 85, 247, 0.5) 86%, rgba(168, 85, 247, 0) 100%);
+      }
+      .index li a {
+        display: flex; align-items: center; gap: 12px; padding: 9px 0 9px 18px; margin-left: -5px;
+        font-size: var(--text-sm); font-weight: 300; color: var(--muted); text-decoration: none;
+        transition: color 180ms var(--ease);
+      }
+      .index li a:hover { color: var(--text-strong); }
+      .index li a.current { color: var(--text-strong); font-weight: 400; }
+      .index .dia {
+        width: 9px; height: 9px; background: var(--bg);
+        transition: background-color 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+      }
+      .index li a.touched .dia { border-color: var(--cyan); }
+      .index li a.complete .dia { background: var(--cyan); border-color: var(--cyan); }
+      .index li a.current .dia { background: var(--violet); border-color: var(--violet); box-shadow: 0 0 8px rgba(168, 85, 247, 0.7); }
+    }
+
+    /* Shared diamond marker */
+    .dia {
+      display: inline-block; width: 8px; height: 8px; flex-shrink: 0;
+      border: 1px solid var(--violet); transform: rotate(45deg);
+    }
+    .ess-count .dia { border-color: var(--gold); background: rgba(229, 169, 60, 0.25); }
+
+    /* Main column */
+    main { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding-bottom: 64px; }
+    @media (min-width: 1260px) and (max-width: 1659px) {
+      main { width: min(1080px, calc(100% - 316px)); margin-left: 276px; margin-right: 40px; }
+    }
+    @media (min-width: 1660px) {
+      main { width: min(1120px, calc(100% - 560px)); margin: 0 auto; }
+    }
+
+    /* Opening header */
+    .intro { padding: 72px 0 48px; }
+    .intro h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.06; letter-spacing: -0.025em;
+    }
+    .story-gradient {
+      background: linear-gradient(90deg, #38a3f0 0%, #5b6cf2 35%, #8b3ff0 70%, #b13ad8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lede { max-width: 80ch; margin: 28px 0 0; color: var(--text); font-weight: 300; }
+    .prepared {
+      display: flex; flex-wrap: wrap; gap: 28px; margin-top: 32px; padding: 20px 0;
+      border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+    }
+    .prep-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+    .prep-item span { font-size: var(--text-sm); font-weight: 300; color: var(--muted); }
+    .prep-item b { font-size: var(--text-body); font-weight: 400; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+    .prep-link b { color: var(--cyan-soft); text-decoration: underline; text-underline-offset: 4px; }
+    .prep-link:hover b { color: var(--text-strong); }
+
+    .how { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; max-width: 80ch; }
+    .how li { display: flex; gap: 14px; align-items: baseline; color: var(--text); font-weight: 300; }
+    .how .dia { border-color: var(--gold); transform: rotate(45deg) translateY(-1px); }
+
+    /* Glassmorphic LUNEC section panels */
+    .sec {
+      margin: 0 0 40px; padding: 44px 48px 42px;
+      background: linear-gradient(160deg, rgba(22, 15, 44, 0.82) 0%, rgba(9, 8, 18, 0.92) 100%);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.44);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 28px rgba(139, 92, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .sec:focus-within {
+      border-color: rgba(168, 85, 247, 0.78);
+      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.65), 0 0 38px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    @media (max-width: 640px) { .sec { padding: 30px 22px 28px; margin-bottom: 28px; } }
+    .sec-head {
+      margin-bottom: 34px; padding-bottom: 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .sec-head h2 { font-size: var(--text-h2); line-height: 1.25; letter-spacing: -0.01em; }
+    .sec-note { margin: -16px 0 30px; font-size: var(--text-sm); font-weight: 300; color: var(--muted); max-width: 82ch; line-height: 1.65; }
+    .sec-note.warn { color: #fcd34d; }
+
+    /* Questions */
+    .q { border: 0; margin: 0 0 40px; padding: 0; min-width: 0; }
+    .q:last-child { margin-bottom: 4px; }
+    .q-label {
+      display: block; padding: 0; margin: 0 0 12px;
+      color: var(--text-strong); font-size: var(--text-body); line-height: 1.6; font-weight: 300;
+    }
+    legend.q-label { float: left; width: 100%; }
+    legend.q-label + * { clear: both; }
+    .hint { margin: -4px 0 14px; font-size: var(--text-sm); font-weight: 300; color: var(--muted); line-height: 1.65; clear: both; max-width: 82ch; }
+
+    .ess, .req {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); font-weight: 400; white-space: nowrap;
+    }
+    .ess { color: var(--gold); margin-right: 12px; }
+    .ess::before { content: ''; width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+    .q.is-done .ess { color: var(--cyan-soft); }
+    .q.is-done .ess::before { background: var(--cyan); }
+    .req { color: #c084fc; margin-left: 10px; }
+    .q.flag .field { outline: 1px solid rgba(251, 146, 60, 0.85); outline-offset: 4px; }
+
+    /* Inputs */
+    .field {
+      display: block; width: 100%; background: rgba(11, 10, 20, 0.85);
+      border: 1px solid var(--line); border-radius: 6px; color: var(--text-strong);
+      font: 300 var(--text-body)/1.65 var(--font-body); letter-spacing: 0.015em; padding: 0.85rem 1.05rem;
+      outline: none; appearance: none;
+      transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .field:hover { border-color: rgba(168, 85, 247, 0.42); }
+    .field:focus { border-color: rgba(34, 211, 238, 0.8); background: rgba(10, 14, 26, 0.95); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14); }
+    .field::placeholder { color: #8394ad; font-weight: 300; }
+    textarea.field { resize: vertical; min-height: 62px; field-sizing: content; overflow: hidden; }
+    .q > .field + .field, .checks + .field, .chips + .field, .cards + .field { margin-top: 16px; }
+    @media (max-width: 760px) { .field { font-size: 16px; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Checkboxes, radios & selection controls */
+    .checks { display: grid; gap: 10px; }
+    .check {
+      display: flex; align-items: flex-start; gap: 16px; padding: 10px 12px; margin: 0 -12px;
+      cursor: pointer; font-size: var(--text-body); font-weight: 300; color: var(--text); line-height: 1.6;
+      transition: background-color 160ms var(--ease);
+    }
+    .check:hover { background: var(--surface-subtle); }
+    .check i { display: block; font-size: var(--text-sm); margin-top: 4px; line-height: 1.55; }
+    .check input, .chip input, .vibe input {
+      appearance: none; width: 11px; height: 11px; margin: 7px 3px 0; flex-shrink: 0;
+      border: 1px solid var(--violet); background: transparent; transform: rotate(45deg); cursor: pointer;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+    .check input:checked, .chip input:checked, .vibe input:checked {
+      background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    }
+    .check input:focus-visible, .chip input:focus-visible, .vibe input:focus-visible { outline: 2px solid var(--cyan-soft); outline-offset: 3px; }
+    .check:has(input:checked) { color: var(--text-strong); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 10px 14px;
+      border: 1px solid var(--line); border-radius: 6px; background: rgba(11, 10, 20, 0.85); cursor: pointer; font-size: var(--text-sm); font-weight: 300;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease), color 160ms var(--ease);
+    }
+    .chip input { margin: 0 2px; }
+    .chip:hover { border-color: rgba(34, 211, 238, 0.5); }
+    .chip:has(input:checked) {
+      border-color: rgba(34, 211, 238, 0.72);
+      background: linear-gradient(180deg, rgba(12, 52, 72, 0.75), rgba(10, 38, 56, 0.75));
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.16); color: var(--cyan-soft);
+    }
+
+    .cards { display: grid; gap: 14px; }
+    .cards-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 680px) {
+      .cards-3, .cards-4 { grid-template-columns: 1fr 1fr; }
+      .cards-3 .opt-card:last-child { grid-column: 1 / -1; }
+    }
+    .opt-card {
+      position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px;
+      border: 1px solid var(--line); border-radius: 8px; background: rgba(11, 10, 20, 0.85); cursor: pointer;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .opt-card b { font-size: var(--text-body); font-weight: 400; }
+    .opt-card span { font-size: var(--text-sm); font-weight: 300; color: var(--muted); line-height: 1.55; }
+    .opt-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .opt-card:hover { border-color: rgba(168, 85, 247, 0.65); }
+    .opt-card:has(input:checked) {
+      border-color: rgba(34, 211, 238, 0.78);
+      background: linear-gradient(180deg, rgba(12, 52, 72, 0.74), rgba(10, 38, 56, 0.74));
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.18);
+    }
+    .opt-card:has(input:checked) b { color: var(--cyan-soft); }
+    .opt-card:has(input:focus-visible) { outline: 2px solid var(--cyan-soft); outline-offset: 2px; }
+
+    /* Vibe scales */
+    .vibes { display: grid; gap: 8px; }
+    .vibe {
+      border: 0; margin: 0; padding: 18px 0;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .vibe:last-child { border-bottom: 0; }
+    .vibe legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .vibe-end b { display: block; font-size: var(--text-body); font-weight: 400; margin-bottom: 3px; }
+    .vibe-end span { font-size: var(--text-sm); font-weight: 300; color: var(--muted); }
+    .vibe-end.right { text-align: right; }
+    .vibe-scale { display: flex; align-items: center; position: relative; }
+    .vibe-scale::before {
+      content: ''; position: absolute; left: 10px; right: 10px; top: 50%; height: 1px;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.55), rgba(34, 211, 238, 0.55));
+    }
+    .vibe-scale label { position: relative; display: flex; padding: 10px 11px; cursor: pointer; }
+    .vibe input { margin: 0; background: var(--bg); width: 13px; height: 13px; }
+    .vibe-scale label:nth-child(3) input { width: 9px; height: 9px; margin: 2px; }
+    @media (max-width: 560px) {
+      .vibe { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+      .vibe-scale { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+      .vibe-end.right { grid-column: 2; grid-row: 1; }
+    }
+
+    /* Pricing rows */
+    .prices { display: grid; gap: 8px; }
+    .prices-empty {
+      margin: 0 0 16px; padding: 14px 18px; border-radius: 6px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: linear-gradient(180deg, rgba(12, 52, 72, 0.58), rgba(10, 38, 56, 0.58));
+      font-size: var(--text-sm); font-weight: 300; color: var(--text);
+    }
+    .price-row {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) auto; gap: 16px; align-items: center;
+      padding: 18px 0; border-bottom: 1px solid var(--line-soft);
+    }
+    .price-row:last-child { border-bottom: 0; }
+    .price-row > span { font-size: var(--text-body); font-weight: 300; color: var(--text-strong); }
+    .price-row .chips { gap: 8px; flex-wrap: nowrap; }
+    .price-row .chip { padding: 8px 12px; gap: 8px; }
+    .price-row .chip input { width: 9px; height: 9px; }
+    @media (max-width: 720px) { .price-row { grid-template-columns: 1fr; gap: 12px; } }
+
+    /* Portfolio pieces */
+    .pieces { display: grid; gap: 32px; }
+    .piece {
+      border: 0; border-top: 1px solid rgba(229, 169, 60, 0.32);
+      padding: 24px 0 6px; margin: 0; min-width: 0;
+    }
+    .piece legend {
+      font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 400;
+      padding: 0 12px 0 0; font-variant-numeric: tabular-nums;
+      background: linear-gradient(90deg, #f3d9a4 0%, #e5a93c 55%, #b8792a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .piece-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; }
+    .piece-grid label, .piece-story { display: block; font-size: var(--text-sm); font-weight: 300; color: var(--muted); }
+    .piece-grid .field, .piece-story .field { margin-top: 8px; }
+    .piece-story { margin-top: 18px; }
+    .piece-remove { margin-top: 14px; }
+    @media (max-width: 600px) { .piece-grid { grid-template-columns: 1fr; } }
+    .piece-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+    .piece-count { font-size: var(--text-sm); font-weight: 300; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Shared folder link inside Files section */
+    .folder-cta { margin: 0 0 28px; }
+    .folder-cta a {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 6px;
+      border: 1px solid rgba(34, 211, 238, 0.6);
+      background: linear-gradient(180deg, rgba(12, 52, 72, 0.72), rgba(10, 38, 56, 0.72));
+      color: var(--cyan-soft); text-decoration: none; font-size: var(--text-body); font-weight: 300;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+      transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .folder-cta a:hover { border-color: rgba(103, 232, 249, 0.9); box-shadow: 0 0 24px rgba(34, 211, 238, 0.25); }
+
+    /* Buttons */
+    button { font: inherit; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 6px;
+      border: 1px solid rgba(168, 85, 247, 0.55); background: rgba(15, 10, 36, 0.7);
+      color: var(--text-strong); font-size: var(--text-sm); font-weight: 300; cursor: pointer;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); background: rgba(8, 51, 68, 0.45); }
+    .btn-ghost:focus-visible, .cta:focus-visible, .link:focus-visible, .folder-cta a:focus-visible {
+      outline: 2px solid var(--cyan-soft); outline-offset: 3px;
+    }
+    .link {
+      background: none; border: 0; padding: 0; color: var(--cyan-soft); cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px; font-size: inherit;
+    }
+    .cta {
+      --cut: 14px; position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.78rem 2.5rem; border: 0; cursor: pointer; color: var(--text-strong);
+      font-family: var(--font-body); font-weight: 300; font-size: var(--text-body); letter-spacing: 0.05em; white-space: nowrap;
+      background: linear-gradient(90deg, #a21cf0 0%, #6d28d9 40%, #38bdf8 85%, #f8fafc 100%);
+      clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut) * 2.2) 100%, 0 100%, 0 calc(var(--cut) * 1.6));
+      transition: filter 200ms var(--ease), transform 200ms var(--ease);
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 1.5px; z-index: -1;
+      background: linear-gradient(90deg, #4c0a8c 0%, #3b1a9e 45%, #0b4f93 100%);
+      clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, 100% calc(100% - var(--cut) + 1px), calc(100% - var(--cut) * 2.2 + 1px) 100%, 0 100%, 0 calc(var(--cut) * 1.6 - 1px));
+    }
+    .cta:hover { filter: brightness(1.16); transform: translateY(-1px); }
+    .cta[disabled] { opacity: 0.6; cursor: progress; transform: none; }
+    .cta.cta-nav { --cut: 10px; padding: 0.46rem 1.35rem; font-size: var(--text-sm); }
+    .cta.cta-secondary {
+      background: linear-gradient(90deg, #8b1fe0 0%, #b2348f 50%, #ea6a1c 100%);
+      color: var(--text-strong);
+    }
+    .cta.cta-secondary::before { background: #07060d; }
+    .cta.cta-secondary:hover { filter: brightness(1.18) drop-shadow(0 0 12px rgba(178, 52, 143, 0.35)); }
+
+    /* Submit & done */
+    .send { padding: 16px 0 8px; }
+    .send-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 16px; }
+    .center { justify-content: center; text-align: center; }
+    .small { font-size: var(--text-sm); color: var(--muted); margin-top: 18px; }
+    .status { text-align: center; min-height: 1.4em; margin: 0; font-size: var(--text-sm); }
+    .status.error { color: #fca5a5; }
+
+    .done { padding: 64px 0 40px; text-align: center; outline: none; }
+    .done h2 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.02em; margin-bottom: 16px; }
+    .done p { max-width: 540px; margin-left: auto; margin-right: auto; color: var(--muted); }
+
+    .honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .foot {
+      text-align: center; font-size: var(--text-sm); color: var(--muted);
+      padding: 28px 16px 40px; border-top: 1px solid var(--line-soft);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    /* Print / save as PDF */
+    @media print {
+      @page { margin: 16mm; }
+      body { background: #fff; color: #111; font-size: 11pt; }
+      .bg, .topbar, .index, .send, .piece-actions, .piece-remove, .folder-cta, .foot, .honey { display: none !important; }
+      main { width: 100%; }
+      .intro { padding: 0 0 12pt; }
+      .intro h1, .sec-head h2, .q-label, b, strong, .vibe-end b, .opt-card b, .price-row > span { color: #111 !important; }
+      .lede, .how, .hint, .check, .opt-card span, i { color: #444 !important; }
+      .sec { background: none; border: 1px solid #bbb; padding: 14pt; }
+      .q { break-inside: avoid; }
+      .field { background: #fff !important; color: #111 !important; border: 1px solid #999; box-shadow: none; }
+      .field::placeholder { color: transparent; }
+      .check input:checked, .chip input:checked, .vibe input:checked { background: #111; border-color: #111; box-shadow: none; }
+      .opt-card, .chip, .piece { background: #fff !important; border-color: #bbb !important; }
+      .opt-card:has(input:checked), .chip:has(input:checked) { border: 2px solid #111 !important; }
+      .opt-card:has(input:checked) b, .chip:has(input:checked) { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="bg-grid"></div></div>
+
+  <!-- End-to-end top navigation bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="LUNEC, back to top"><img src="assets/LUNEC1.svg" alt="LUNEC"></a>
+      <div class="topbar-status">
+        <span class="ess-count" id="essCount" title="Essential questions answered">
+          <span class="dia" aria-hidden="true"></span>
+          <span><b id="essDone">0</b>/<span id="essTotal">0</span></span>
+          <span class="hide-sm">essentials</span>
+        </span>
+        <span class="save-state hide-sm" id="saveState" aria-live="polite">Not started</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="cta cta-nav cta-secondary hide-sm" data-action="download"><span>Download copy</span></button>
+        <button type="button" class="cta cta-nav" id="navSendBtn" data-action="nav-send"><span>Send blueprint</span></button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </header>
+
+  <!-- Section index (wide screens) -->
+  <nav class="index" aria-label="Questionnaire sections">
+    <ol id="indexList"></ol>
+  </nav>
+
+  <main id="top">
+    <!-- Opening header -->
+    <section class="intro">
+      <h1>The <span class="story-gradient">Blueprint</span></h1>
+      <p class="lede" id="introLede">Thank you for our chat! This questionnaire collects the practical details, creative direction, links and files I need to build your website. It skips the story and big-picture ideas we already covered.</p>
+
+      <div class="prepared" id="prepared" hidden>
+        <a class="prep-item prep-link" id="prepFolder" target="_blank" rel="noopener"><span>Your shared folder</span><b>Open folder ↗</b></a>
+      </div>
+
+      <ul class="how">
+        <li><span class="dia" aria-hidden="true"></span><span><b>Questions marked Essential</b> are needed before I start designing. Everything else can follow later.</span></li>
+        <li><span class="dia" aria-hidden="true"></span><span><b>Rough notes are fine.</b> Bullet points, "TBC" or "still deciding" all work. Skip anything that doesn't apply.</span></li>
+        <li><span class="dia" aria-hidden="true"></span><span><b>Your answers save on this device</b> as you type, so you can close the page and return in the same browser.</span></li>
+        <li><span class="dia" aria-hidden="true"></span><span><b>Photos, logos and documents</b> go in your shared folder, and extra questions appear based on the services you tick below.</span></li>
+      </ul>
+    </section>
+
+    <form id="blueprint" name="lunec-blueprint" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="lunec-blueprint">
+      <input type="hidden" name="subject" value="LUNEC Blueprint questionnaire">
+      <input type="hidden" name="Edition" id="fEdition" value="First-time business">
+      <input type="hidden" name="Prepared for" id="fPrepared" value="">
+      <input type="hidden" name="Essentials still blank" value="">
+      <p class="honey" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+      <!-- You & timing -->
+      <section class="sec" id="s-you" data-title="You &amp; timing">
+        <header class="sec-head"><h2>You &amp; timing</h2></header>
+
+        <div class="grid-2">
+          <div class="q">
+            <label class="q-label" for="f-name">Your name <span class="req">Required</span></label>
+            <input class="field" id="f-name" name="Your name" autocomplete="name">
+          </div>
+          <div class="q">
+            <label class="q-label" for="f-email">Your email <span class="req">Required</span></label>
+            <input class="field" id="f-email" name="Your email" type="email" autocomplete="email">
+          </div>
+        </div>
+
+        <fieldset class="q" data-essential="Launch timing">
+          <legend class="q-label"><span class="ess">Essential</span>When would you like the website live?</legend>
+          <p class="hint">Confirming what we discussed on our call: a launch, wedding fair, seasonal push or "no rush" are all useful to know.</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="Launch timing" value="Fixed date"><span>A fixed date</span></label>
+            <label class="chip"><input type="radio" name="Launch timing" value="Rough target"><span>A rough target</span></label>
+            <label class="chip"><input type="radio" name="Launch timing" value="No date yet"><span>No date yet</span></label>
+          </div>
+          <textarea class="field" name="Launch date and reason" aria-label="Launch date and reason" rows="1" placeholder="e.g. Before 14 February for a local wedding fair"></textarea>
+        </fieldset>
+
+        <div class="q">
+          <label class="q-label" for="f-signoff">Who else, if anyone, needs to approve the design before it goes live?</label>
+          <p class="hint">A business partner, co-founder or family member, for example. Helps me plan review rounds.</p>
+          <textarea class="field" id="f-signoff" name="Who approves the design" rows="1" placeholder="Just me / me and my partner…"></textarea>
+        </div>
+      </section>
+
+      <!-- Brand, services & credentials -->
+      <section class="sec" id="s-brand" data-title="Brand &amp; services">
+        <header class="sec-head"><h2>Brand, services &amp; credentials</h2></header>
+
+        <div class="q" data-essential="Business name">
+          <label class="q-label" for="f-bizname"><span class="ess">Essential</span>Business name exactly as it should appear, plus tagline (if you have one)</label>
+          <textarea class="field" id="f-bizname" name="Business name and tagline" rows="1"></textarea>
+        </div>
+
+        <fieldset class="q" data-essential="Services you offer">
+          <legend class="q-label"><span class="ess">Essential</span>Which services will you offer at launch?</legend>
+          <p class="hint">Tick all that apply. This reveals only the follow-up questions that are relevant to you.</p>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="Services offered" value="Bespoke engagement rings"><span>Bespoke engagement rings</span></label>
+            <label class="check"><input type="checkbox" name="Services offered" value="Wedding and eternity bands"><span>Wedding &amp; eternity bands</span></label>
+            <label class="check"><input type="checkbox" name="Services offered" value="Custom and milestone pieces"><span>Custom everyday or milestone pieces</span></label>
+            <label class="check"><input type="checkbox" name="Services offered" value="Heirloom remodelling"><span>Heirloom remodelling</span></label>
+            <label class="check"><input type="checkbox" name="Services offered" value="Repairs and restoration"><span>Jewellery repairs &amp; restoration</span></label>
+            <label class="check"><input type="checkbox" name="Services offered" value="Ready-made pieces sold online"><span>Ready-made pieces sold online</span></label>
+          </div>
+          <textarea class="field" name="Other services" aria-label="Other services you offer" rows="1" placeholder="Anything else? (optional)"></textarea>
+        </fieldset>
+
+        <div class="q">
+          <label class="q-label" for="f-quals">Qualifications, training, guilds or associations to display accurately</label>
+          <p class="hint" id="hint-quals">e.g. Goldsmiths' Centre, GIA, FGA, a degree or apprenticeship</p>
+          <textarea class="field" id="f-quals" name="Qualifications and associations" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-ethics">Any ethics or materials wording we should state accurately</label>
+          <p class="hint">e.g. "100% recycled 18ct gold", a Fairmined licence, lab-grown vs natural diamonds. Only claims you can back up, please.</p>
+          <textarea class="field" id="f-ethics" name="Ethics and materials wording" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- Visual & creative direction -->
+      <section class="sec" id="s-look" data-title="Look &amp; feel">
+        <header class="sec-head"><h2>Visual &amp; creative direction</h2></header>
+
+        <div class="q" data-essential="Visual vibe check" data-essential-mode="vibes">
+          <p class="q-label"><span class="ess">Essential</span>"This or that" vibe check</p>
+          <p class="hint">For each pair, pick the point that feels most like your brand. The middle means a balance of both.</p>
+          <div class="vibes">
+            <fieldset class="vibe"><legend>Light and airy or Dark and moody</legend><div class="vibe-end"><b>Light &amp; airy</b><span>Ivory, white space, soft daylight</span></div><div class="vibe-scale"><label title="Light and airy"><input type="radio" name="Vibe 1: Light and airy vs Dark and moody" value="Light and airy" aria-label="Light and airy"></label><label title="Leaning light and airy"><input type="radio" name="Vibe 1: Light and airy vs Dark and moody" value="Leaning light and airy" aria-label="Leaning light and airy"></label><label title="Balanced"><input type="radio" name="Vibe 1: Light and airy vs Dark and moody" value="Balanced" aria-label="Balanced"></label><label title="Leaning dark and moody"><input type="radio" name="Vibe 1: Light and airy vs Dark and moody" value="Leaning dark and moody" aria-label="Leaning dark and moody"></label><label title="Dark and moody"><input type="radio" name="Vibe 1: Light and airy vs Dark and moody" value="Dark and moody" aria-label="Dark and moody"></label></div><div class="vibe-end right"><b>Dark &amp; moody</b><span>Charcoal, deep tones, dramatic light</span></div></fieldset>
+            <fieldset class="vibe"><legend>Classic and heritage or Modern and editorial</legend><div class="vibe-end"><b>Classic &amp; heritage</b><span>Traditional serifs, timeless</span></div><div class="vibe-scale"><label title="Classic and heritage"><input type="radio" name="Vibe 2: Classic and heritage vs Modern and editorial" value="Classic and heritage" aria-label="Classic and heritage"></label><label title="Leaning classic and heritage"><input type="radio" name="Vibe 2: Classic and heritage vs Modern and editorial" value="Leaning classic and heritage" aria-label="Leaning classic and heritage"></label><label title="Balanced"><input type="radio" name="Vibe 2: Classic and heritage vs Modern and editorial" value="Balanced" aria-label="Balanced"></label><label title="Leaning modern and editorial"><input type="radio" name="Vibe 2: Classic and heritage vs Modern and editorial" value="Leaning modern and editorial" aria-label="Leaning modern and editorial"></label><label title="Modern and editorial"><input type="radio" name="Vibe 2: Classic and heritage vs Modern and editorial" value="Modern and editorial" aria-label="Modern and editorial"></label></div><div class="vibe-end right"><b>Modern &amp; editorial</b><span>Bold type, crisp minimalism</span></div></fieldset>
+            <fieldset class="vibe"><legend>Warm and personal or Refined and exclusive</legend><div class="vibe-end"><b>Warm &amp; personal</b><span>Friendly, intimate</span></div><div class="vibe-scale"><label title="Warm and personal"><input type="radio" name="Vibe 3: Warm and personal vs Refined and exclusive" value="Warm and personal" aria-label="Warm and personal"></label><label title="Leaning warm and personal"><input type="radio" name="Vibe 3: Warm and personal vs Refined and exclusive" value="Leaning warm and personal" aria-label="Leaning warm and personal"></label><label title="Balanced"><input type="radio" name="Vibe 3: Warm and personal vs Refined and exclusive" value="Balanced" aria-label="Balanced"></label><label title="Leaning refined and exclusive"><input type="radio" name="Vibe 3: Warm and personal vs Refined and exclusive" value="Leaning refined and exclusive" aria-label="Leaning refined and exclusive"></label><label title="Refined and exclusive"><input type="radio" name="Vibe 3: Warm and personal vs Refined and exclusive" value="Refined and exclusive" aria-label="Refined and exclusive"></label></div><div class="vibe-end right"><b>Refined &amp; exclusive</b><span>Understated luxury</span></div></fieldset>
+            <fieldset class="vibe"><legend>Structured and clean or Organic and artistic</legend><div class="vibe-end"><b>Structured &amp; clean</b><span>Neat grids, symmetrical</span></div><div class="vibe-scale"><label title="Structured and clean"><input type="radio" name="Vibe 4: Structured and clean vs Organic and artistic" value="Structured and clean" aria-label="Structured and clean"></label><label title="Leaning structured and clean"><input type="radio" name="Vibe 4: Structured and clean vs Organic and artistic" value="Leaning structured and clean" aria-label="Leaning structured and clean"></label><label title="Balanced"><input type="radio" name="Vibe 4: Structured and clean vs Organic and artistic" value="Balanced" aria-label="Balanced"></label><label title="Leaning organic and artistic"><input type="radio" name="Vibe 4: Structured and clean vs Organic and artistic" value="Leaning organic and artistic" aria-label="Leaning organic and artistic"></label><label title="Organic and artistic"><input type="radio" name="Vibe 4: Structured and clean vs Organic and artistic" value="Organic and artistic" aria-label="Organic and artistic"></label></div><div class="vibe-end right"><b>Organic &amp; artistic</b><span>Handmade texture, fluid layout</span></div></fieldset>
+            <fieldset class="vibe"><legend>Neutral and understated or Rich and gemstone-led</legend><div class="vibe-end"><b>Neutral &amp; understated</b><span>Calm, tonal palette</span></div><div class="vibe-scale"><label title="Neutral and understated"><input type="radio" name="Vibe 5: Neutral and understated vs Rich and gemstone-led" value="Neutral and understated" aria-label="Neutral and understated"></label><label title="Leaning neutral and understated"><input type="radio" name="Vibe 5: Neutral and understated vs Rich and gemstone-led" value="Leaning neutral and understated" aria-label="Leaning neutral and understated"></label><label title="Balanced"><input type="radio" name="Vibe 5: Neutral and understated vs Rich and gemstone-led" value="Balanced" aria-label="Balanced"></label><label title="Leaning rich and gemstone-led"><input type="radio" name="Vibe 5: Neutral and understated vs Rich and gemstone-led" value="Leaning rich and gemstone-led" aria-label="Leaning rich and gemstone-led"></label><label title="Rich and gemstone-led"><input type="radio" name="Vibe 5: Neutral and understated vs Rich and gemstone-led" value="Rich and gemstone-led" aria-label="Rich and gemstone-led"></label></div><div class="vibe-end right"><b>Rich &amp; gemstone-led</b><span>Colour accents</span></div></fieldset>
+          </div>
+        </div>
+
+        <fieldset class="q" data-essential="Voice">
+          <legend class="q-label"><span class="ess">Essential</span>Whose voice should the website speak in?</legend>
+          <div class="cards cards-3">
+            <label class="opt-card"><input type="radio" name="Voice" value="First person"><b>First person</b><span>"I handcraft every piece…"</span></label>
+            <label class="opt-card"><input type="radio" name="Voice" value="Brand or studio voice"><b>Brand / studio</b><span>"[Brand] crafts…"</span></label>
+            <label class="opt-card"><input type="radio" name="Voice" value="Not sure, please advise"><b>Not sure</b><span>Advise me</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="q" data-essential="Homepage hero">
+          <legend class="q-label"><span class="ess">Essential</span>The first five seconds on the homepage: what should the main image spotlight?</legend>
+          <div class="cards cards-4">
+            <label class="opt-card"><input type="radio" name="Homepage hero focus" value="The craft"><b>The craft</b><span>Hands at the bench, raw gold</span></label>
+            <label class="opt-card"><input type="radio" name="Homepage hero focus" value="The detail"><b>The detail</b><span>Macro ring or stone close-up</span></label>
+            <label class="opt-card"><input type="radio" name="Homepage hero focus" value="The emotion"><b>The emotion</b><span>Worn, lifestyle shots</span></label>
+            <label class="opt-card"><input type="radio" name="Homepage hero focus" value="Designer's call"><b>Your call</b><span>Decide once you see my photos</span></label>
+          </div>
+          <textarea class="field" name="Homepage hero notes" aria-label="Notes on the homepage image" rows="1" placeholder="Any notes? (optional)"></textarea>
+        </fieldset>
+
+        <div class="q">
+          <label class="q-label" for="f-links">Links to the 2 to 5 websites or brands we discussed (plus any you've found since), with a quick note on what you like about each</label>
+          <textarea class="field" id="f-links" name="Inspiration websites" rows="3" placeholder="https://… love the calm product photography"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-pin">Link to a Pinterest board or saved inspiration</label>
+          <p class="hint">Doesn't have to be jewellery. Interiors, hotels, ceramics, fashion or packaging all help.</p>
+          <input class="field" id="f-pin" name="Pinterest or moodboard link" type="url" inputmode="url" placeholder="https://">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-brandkit">Existing brand colours (hex codes), fonts or brand guidelines</label>
+          <p class="hint">Or upload them to your shared folder and write "in the folder".</p>
+          <textarea class="field" id="f-brandkit" name="Brand colours and fonts" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- Pages & content -->
+      <section class="sec" id="s-pages" data-title="Pages &amp; content">
+        <header class="sec-head"><h2>Pages &amp; content</h2></header>
+
+        <fieldset class="q">
+          <legend class="q-label">Which pages would you like at launch?</legend>
+          <p class="hint">Tick what feels important. We'll confirm the final scope together against your quote, so this is a wish list, not a commitment.</p>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="Launch pages" value="Home"><span>Home</span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="About / The Maker"><span id="pg-about-lbl">About / The Maker</span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="The Bespoke Process"><span>The Bespoke Process</span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Portfolio / Gallery"><span id="pg-port-lbl">Portfolio / Gallery</span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Bespoke Engagement Rings"><span>Bespoke Engagement Rings <i>Dedicated page, strong for Google search</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Wedding and Eternity Bands"><span>Wedding &amp; Eternity Bands <i>Including shaped or fitted bands</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Heirloom Remodelling"><span>Heirloom Remodelling <i>If offering</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Repairs and Restoration"><span>Jewellery Repairs &amp; Restoration <i>If offering</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Diamond, Gemstone and Metal Guide"><span>Diamond, Gemstone &amp; Metal Guide <i>Helpful for first-time buyers</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Available Loose Stones" data-edition="established"><span>Available Loose Stones <i>If applicable</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="FAQs, Sizing and Aftercare"><span>FAQs, Sizing &amp; Aftercare</span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Shop" data-show-if="Services offered=Ready-made pieces sold online"><span>Shop <i>Ready-made pieces</i></span></label>
+            <label class="check"><input type="checkbox" name="Launch pages" value="Contact / Enquire"><span id="pg-contact-lbl">Contact / Enquire</span></label>
+          </div>
+          <textarea class="field" name="Later ideas (phase 2)" aria-label="Ideas for later pages" rows="1" placeholder="Ideas for later, e.g. Journal, Loose Stones (optional)"></textarea>
+        </fieldset>
+
+        <fieldset class="q">
+          <legend class="q-label">Who will write the words on the site?</legend>
+          <p class="hint">Confirming what we agreed on our call.</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="Who writes the copy" value="I'll write it"><span>I'll write it</span></label>
+            <label class="chip"><input type="radio" name="Who writes the copy" value="Write it from my notes"><span>You write it from my notes</span></label>
+            <label class="chip"><input type="radio" name="Who writes the copy" value="A mix"><span>A mix of both</span></label>
+            <label class="chip"><input type="radio" name="Who writes the copy" value="Not sure yet"><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="q">
+          <legend class="q-label">After launch, how would you like to keep the site up to date?</legend>
+          <p class="hint">e.g. adding new pieces to the portfolio. This affects how I build it.</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="Updates after launch" value="I'd like to make simple updates myself"><span>I'd like to update it myself</span></label>
+            <label class="chip"><input type="radio" name="Updates after launch" value="I'll send updates to LUNEC"><span>I'll send updates to you</span></label>
+            <label class="chip"><input type="radio" name="Updates after launch" value="Not sure yet"><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- Pricing, payments & consultations -->
+      <section class="sec" id="s-pricing" data-title="Pricing &amp; payments">
+        <header class="sec-head"><h2>Pricing, payments &amp; consultations</h2></header>
+
+        <div class="q" data-essential="Starting prices" data-essential-mode="prices">
+          <p class="q-label"><span class="ess">Essential</span>Starting prices</p>
+          <p class="hint">Broad figures like "from £1,500" are fine, or write "TBC". Choose whether each price appears on the site or stays private for my reference.</p>
+          <p class="prices-empty" id="pricesEmpty">Tip: tick the services you offer in <a href="#s-brand">Brand &amp; services</a> above to reveal matching pricing rows here.</p>
+          <div class="prices">
+            <div class="price-row" data-show-if="Services offered=Bespoke engagement rings"><span>Bespoke engagement rings</span><input class="field" name="Price: Bespoke engagement rings" aria-label="Bespoke engagement rings starting price" placeholder="e.g. from £1,500"><div class="chips" role="radiogroup" aria-label="Bespoke engagement rings: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Bespoke engagement rings" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Bespoke engagement rings" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row" data-show-if="Services offered=Wedding and eternity bands"><span>Wedding &amp; eternity bands</span><input class="field" name="Price: Wedding and eternity bands" aria-label="Wedding &amp; eternity bands starting price" placeholder="e.g. from £800"><div class="chips" role="radiogroup" aria-label="Wedding &amp; eternity bands: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Wedding and eternity bands" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Wedding and eternity bands" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row" data-show-if="Services offered=Custom and milestone pieces"><span>Custom everyday or milestone pieces</span><input class="field" name="Price: Custom and milestone pieces" aria-label="Custom everyday or milestone pieces starting price" placeholder="e.g. from £600"><div class="chips" role="radiogroup" aria-label="Custom everyday or milestone pieces: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Custom and milestone pieces" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Custom and milestone pieces" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row" data-show-if="Services offered=Heirloom remodelling"><span>Heirloom remodelling</span><input class="field" name="Price: Heirloom remodelling" aria-label="Heirloom remodelling starting price" placeholder="e.g. from £950"><div class="chips" role="radiogroup" aria-label="Heirloom remodelling: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Heirloom remodelling" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Heirloom remodelling" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row" data-show-if="Services offered=Repairs and restoration"><span>Repairs, restoration, resizing &amp; cleaning</span><input class="field" name="Price: Repairs and restoration" aria-label="Repairs, restoration, resizing &amp; cleaning starting price" placeholder="e.g. resizing from £65"><div class="chips" role="radiogroup" aria-label="Repairs, restoration, resizing &amp; cleaning: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Repairs and restoration" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Repairs and restoration" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row" data-show-if="Services offered=Ready-made pieces sold online"><span>Ready-made pieces (price range)</span><input class="field" name="Price: Ready-made pieces sold online" aria-label="Ready-made pieces price range" placeholder="e.g. £180 to £1,200"><div class="chips" role="radiogroup" aria-label="Ready-made pieces: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Ready-made pieces sold online" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Ready-made pieces sold online" value="Reference only"><span>Reference only</span></label></div></div>
+            <div class="price-row"><span>Other</span><input class="field" name="Price: Other" aria-label="Other starting price" placeholder="e.g. engraving from £40"><div class="chips" role="radiogroup" aria-label="Other: show price on the site?"><label class="chip"><input type="radio" name="Price shown: Other" value="Show on site"><span>Show on site</span></label><label class="chip"><input type="radio" name="Price shown: Other" value="Reference only"><span>Reference only</span></label></div></div>
+          </div>
+        </div>
+
+        <div class="q" data-essential="Turnaround times">
+          <label class="q-label" for="f-turn"><span class="ess">Essential</span>Turnaround time for bespoke pieces</label>
+          <p class="hint">Once checked with your casters, setters and hallmarking. Add typical repair turnaround if you offer repairs, and whether rush jobs are possible.</p>
+          <textarea class="field" id="f-turn" name="Turnaround times" rows="2" placeholder="e.g. 6 to 8 weeks from design sign-off; rush by arrangement"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-pay">Deposit, when the balance is due, and payment methods you accept</label>
+          <textarea class="field" id="f-pay" name="Deposit and payment methods" rows="2" placeholder="e.g. 50% deposit, balance before collection; bank transfer or card"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-consult">Consultations: typical length, fee (if any, and is it deducted from the commission?), and booking link</label>
+          <textarea class="field" id="f-consult" name="Consultation details" rows="2" placeholder="e.g. 45 mins, free, video or in person; Calendly link"></textarea>
+        </div>
+      </section>
+
+      <!-- Portfolio & packaging -->
+      <section class="sec" id="s-portfolio" data-title="Starter portfolio">
+        <header class="sec-head"><h2 id="h-portfolio">Starter portfolio &amp; packaging</h2></header>
+
+        <div class="q" id="q-portfolio">
+          <p class="q-label" id="lbl-portfolio">Your starter portfolio, 3 to 8 pieces</p>
+          <p class="hint" id="hint-portfolio">Match each piece to the photo filename in your shared folder. These can be sample pieces, training work, pieces for friends and family, CAD renders, sketches or commissions.</p>
+          <div class="pieces" id="pieces">
+            <fieldset class="piece" data-piece="1">
+              <legend>Piece 1</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 1 photo filename" placeholder="e.g. ring-01.jpg"></label>
+                <label>Piece name<input class="field" name="Piece 1 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 1 metal and stones" placeholder="e.g. 18ct gold, 0.5ct lab diamond"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 1 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 1 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="2">
+              <legend>Piece 2</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 2 photo filename" placeholder="e.g. ring-02.jpg"></label>
+                <label>Piece name<input class="field" name="Piece 2 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 2 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 2 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 2 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="3">
+              <legend>Piece 3</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 3 photo filename" placeholder="e.g. ring-03.jpg"></label>
+                <label>Piece name<input class="field" name="Piece 3 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 3 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 3 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 3 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="4">
+              <legend>Piece 4</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 4 photo filename"></label>
+                <label>Piece name<input class="field" name="Piece 4 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 4 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 4 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 4 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="5">
+              <legend>Piece 5</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 5 photo filename"></label>
+                <label>Piece name<input class="field" name="Piece 5 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 5 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 5 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 5 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="6">
+              <legend>Piece 6</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 6 photo filename"></label>
+                <label>Piece name<input class="field" name="Piece 6 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 6 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 6 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 6 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="7">
+              <legend>Piece 7</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 7 photo filename"></label>
+                <label>Piece name<input class="field" name="Piece 7 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 7 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 7 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 7 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+            <fieldset class="piece" data-piece="8">
+              <legend>Piece 8</legend>
+              <div class="piece-grid">
+                <label>Photo filename<input class="field" name="Piece 8 photo filename"></label>
+                <label>Piece name<input class="field" name="Piece 8 name"></label>
+                <label>Metal, carat &amp; stones<input class="field" name="Piece 8 metal and stones"></label>
+                <label>Permission / photo credit needed?<input class="field" name="Piece 8 permission or credit"></label>
+              </div>
+              <label class="piece-story">Short story, 2 to 3 sentences<textarea class="field" name="Piece 8 story" rows="2"></textarea></label>
+              <button type="button" class="btn-ghost piece-remove" data-action="remove-piece" hidden>Remove this piece</button>
+            </fieldset>
+          </div>
+          <div class="piece-actions">
+            <button type="button" class="cta cta-nav cta-secondary" data-action="add-piece"><span>+ Add another piece</span></button>
+            <span class="piece-count" id="pieceCount"></span>
+          </div>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-pack">Packaging &amp; presentation to highlight</label>
+          <p class="hint">Custom ring boxes, gift wrapping, valuation certificates, or gemstone certificates (GIA, IGI).</p>
+          <textarea class="field" id="f-pack" name="Packaging and presentation" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- Online shop (conditional) -->
+      <section class="sec" id="s-shop" data-title="Online shop" data-show-if="Services offered=Ready-made pieces sold online">
+        <header class="sec-head"><h2>Online shop</h2></header>
+        <p class="sec-note">Shown because you ticked "Ready-made pieces sold online".</p>
+
+        <div class="q">
+          <label class="q-label" for="f-shop-platform">Preferred shop platform, if you have one in mind, and the options buyers choose from</label>
+          <p class="hint">e.g. Shopify or Stripe; metal, size or stone options per piece.</p>
+          <textarea class="field" id="f-shop-platform" name="Shop platform and product options" rows="2"></textarea>
+        </div>
+
+        <fieldset class="q">
+          <legend class="q-label">Are you VAT-registered?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="VAT registered" value="Yes"><span>Yes</span></label>
+            <label class="chip"><input type="radio" name="VAT registered" value="No"><span>No</span></label>
+            <label class="chip"><input type="radio" name="VAT registered" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </fieldset>
+
+        <div class="q">
+          <label class="q-label" for="f-shipping">Shipping: which regions, delivery costs, and how parcels are insured</label>
+          <textarea class="field" id="f-shipping" name="Shop shipping and insurance" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-returns">Returns policy for ready-made pieces</label>
+          <p class="hint">Usually separate from bespoke commissions, which are made to order.</p>
+          <textarea class="field" id="f-returns" name="Returns policy (ready-made)" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- Testimonials, aftercare & policies -->
+      <section class="sec" id="s-policies" data-title="Aftercare &amp; policies">
+        <header class="sec-head"><h2 id="h-policies">Testimonials, aftercare &amp; policies</h2></header>
+
+        <div class="q">
+          <label class="q-label" for="f-testi" id="lbl-testi">Early testimonials, if you have any</label>
+          <p class="hint" id="hint-testi">From friends and family pieces, early commissions, tutors or mentors. For each, note whether we can show their full name, initials only, or a photo. No worries if you don't have any yet.</p>
+          <textarea class="field" id="f-testi" name="Testimonials" rows="3"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-press" id="lbl-press">Press mentions, awards or exhibitions</label>
+          <p class="hint" id="hint-press">Graduate and showcase events count too.</p>
+          <textarea class="field" id="f-press" name="Press, awards and exhibitions" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-warranty">Warranty &amp; aftercare</label>
+          <p class="hint">A guarantee, complimentary first resize, annual clean and polish, or care instructions.</p>
+          <textarea class="field" id="f-warranty" name="Warranty and aftercare" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-sizing">Ring sizing: how should clients find their size? Will you post out free ring sizers?</label>
+          <textarea class="field" id="f-sizing" name="Ring sizing" rows="2"></textarea>
+        </div>
+
+        <fieldset class="q" data-show-if="Services offered=Bespoke engagement rings|Wedding and eternity bands">
+          <legend class="q-label">Engagement &amp; special-occasion extras you offer</legend>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="Occasion extras" value="Temporary proposal ring"><span>Temporary/proposal ring <i>Propose first, design together later</i></span></label>
+            <label class="check"><input type="checkbox" name="Occasion extras" value="Discreet packaging and contact"><span>Discreet unbranded packaging and contact for surprise proposals</span></label>
+            <label class="check"><input type="checkbox" name="Occasion extras" value="Free post-proposal resize"><span>Complimentary post-proposal resizing</span></label>
+            <label class="check"><input type="checkbox" name="Occasion extras" value="Shaped or fitted wedding bands"><span>Shaped/fitted wedding bands</span></label>
+            <label class="check"><input type="checkbox" name="Occasion extras" value="Memorial and keepsake engraving"><span>Memorial/keepsake options <i>e.g. handwriting or fingerprint engraving</i></span></label>
+          </div>
+          <textarea class="field" name="Occasion extras notes" aria-label="Details on engagement and occasion extras" rows="1" placeholder="Any details? (optional)"></textarea>
+        </fieldset>
+
+        <div class="q" data-show-if="Services offered=Heirloom remodelling">
+          <label class="q-label" for="f-heirloom">Heirloom remodelling: any practical rules on clients' own gold or stones?</label>
+          <p class="hint">e.g. minimum amount of gold, testing old gold, fragile stones you won't reset.</p>
+          <textarea class="field" id="f-heirloom" name="Heirloom remodelling rules" rows="2"></textarea>
+        </div>
+
+        <div class="q" data-show-if="Services offered=Repairs and restoration">
+          <label class="q-label" for="f-repairs">Repairs &amp; restoration</label>
+          <p class="hint">Which services you take on (resizing, claw re-tipping, chain soldering, stone replacement, antique restoration, rebuilding worn shanks, pearl restringing, rhodium plating, polishing); whether you work on pieces bought elsewhere; what you won't accept (e.g. plated or costume jewellery, watches); and how clients get a quote and drop off or post items.</p>
+          <textarea class="field" id="f-repairs" name="Repairs and restoration details" rows="4"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-delivery">Delivery &amp; collection of bespoke pieces</label>
+          <p class="hint">Local collection only, UK-wide or international; how pieces are insured and sent (e.g. Royal Mail Special Delivery, specialist courier); and for international orders, who covers customs and import duties.</p>
+          <textarea class="field" id="f-delivery" name="Delivery and collection" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-cancel">Cancellation policy for bespoke commissions</label>
+          <p class="hint">e.g. what happens to the deposit once design or making has started.</p>
+          <textarea class="field" id="f-cancel" name="Cancellation policy" rows="2"></textarea>
+        </div>
+      </section>
+
+      <!-- Contact details, location & enquiry form -->
+      <section class="sec" id="s-contact" data-title="Contact &amp; enquiries">
+        <header class="sec-head"><h2>Contact details, location &amp; enquiry form</h2></header>
+
+        <div class="q" data-essential="Public contact details">
+          <label class="q-label" for="f-pubcontact"><span class="ess">Essential</span>Contact details to publish on the site</label>
+          <p class="hint">Business email, phone or WhatsApp (only if you want it public), and your response-time wording, e.g. "I reply within 2 working days".</p>
+          <textarea class="field" id="f-pubcontact" name="Public contact details" rows="2"></textarea>
+        </div>
+
+        <div class="q" data-essential="Public location">
+          <label class="q-label" for="f-location"><span class="ess">Essential</span>How should your location read on the site?</label>
+          <p class="hint" id="hint-location">e.g. "Based in [Town], consultations by appointment". Your home address stays private.</p>
+          <input class="field" id="f-location" name="Public location wording">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-hours">Appointment or response hours</label>
+          <input class="field" id="f-hours" name="Appointment hours">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-socials">Links to your Instagram, Pinterest, TikTok or other social channels</label>
+          <textarea class="field" id="f-socials" name="Social links" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-news">Would you like a newsletter or pre-launch waitlist sign-up? If so, which email tool do you use?</label>
+          <p class="hint">e.g. Mailchimp, Brevo, Flodesk, Klaviyo</p>
+          <input class="field" id="f-news" name="Newsletter or waitlist">
+        </div>
+
+        <fieldset class="q">
+          <legend class="q-label">Your enquiry form: what should clients tell you upfront?</legend>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Type of enquiry"><span>Type of enquiry</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Approximate budget"><span>Approximate budget</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Deadline or occasion date"><span>Ideal deadline or occasion date</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Discreet contact needed"><span>Discreet contact needed <i>Surprise proposals or gifts</i></span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Metal or gemstone preference"><span>Metal or gemstone preference</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Ring size"><span>Ring size <i>If known</i></span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Photo upload"><span>Upload inspiration or repair photos</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Using own heirloom gold or stones"><span>Using their own heirloom gold or stones</span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="Consultation preference"><span>Consultation preference <i>Video or in person</i></span></label>
+            <label class="check"><input type="checkbox" name="Enquiry form fields" value="How they heard about you"><span>How they heard about you</span></label>
+          </div>
+          <textarea class="field" name="Enquiry form other" aria-label="Anything else the enquiry form should ask" rows="1" placeholder="Anything else to ask? (optional)"></textarea>
+        </fieldset>
+      </section>
+
+      <!-- Technical, domain & legal -->
+      <section class="sec" id="s-tech" data-title="Domain &amp; legal">
+        <header class="sec-head"><h2 id="h-tech">Technical, domain &amp; legal</h2></header>
+        <p class="sec-note warn">Please don't put passwords in this form. I'll arrange secure access with you separately.</p>
+
+        <div class="q" data-essential="Domain">
+          <label class="q-label" for="f-domain" id="lbl-domain"><span class="ess">Essential</span>Domain name you've bought (or plan to buy), and where it's registered</label>
+          <p class="hint" id="hint-domain">e.g. 123 Reg, Porkbun, GoDaddy, Squarespace. Not bought one yet? Just say so and I can help.</p>
+          <input class="field" id="f-domain" name="Domain and registrar">
+        </div>
+
+        <div class="q" data-essential="Business email">
+          <label class="q-label" for="f-bizemail"><span class="ess">Essential</span>Business email on your domain, and who provides it</label>
+          <p class="hint">e.g. hello@yourbrand.co.uk through Google Workspace, Microsoft 365 or your domain host.</p>
+          <input class="field" id="f-bizemail" name="Business email and provider">
+        </div>
+
+        <div class="q" data-edition="established">
+          <label class="q-label" for="f-platform">Current website platform &amp; anything you definitely want to keep</label>
+          <p class="hint">e.g. Wix, Squarespace, Shopify, WordPress.</p>
+          <textarea class="field" id="f-platform" name="Current website platform" rows="2"></textarea>
+        </div>
+
+        <div class="q" data-edition="established">
+          <label class="q-label" for="f-redirects">Important existing URLs that need redirects so links don't break</label>
+          <p class="hint">Pages linked from Instagram, Pinterest, Google or printed business cards and brochures.</p>
+          <textarea class="field" id="f-redirects" name="Existing URLs for redirects" rows="2"></textarea>
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-gbp" id="lbl-gbp">Have you set up a Google Business Profile or Google Analytics yet?</label>
+          <p class="hint" id="hint-gbp">If not, I can help you set up Google Business Profile in "service area" mode so your home address stays hidden.</p>
+          <input class="field" id="f-gbp" name="Google Business Profile and Analytics">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-footer" id="lbl-footer">Trading name and company number (if Ltd) for the website footer</label>
+          <p class="hint" id="hint-footer">Sole traders working from home usually don't need to publish their home street address on an enquiry site.</p>
+          <input class="field" id="f-footer" name="Trading name and company number">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-policies">Privacy policy and bespoke terms &amp; conditions</label>
+          <p class="hint">Upload them to your folder, or tell me if you're still arranging them before launch.</p>
+          <input class="field" id="f-policies" name="Privacy policy and T&amp;Cs">
+        </div>
+
+        <div class="q">
+          <label class="q-label" for="f-assay">Are you registered (or in progress) with an Assay Office?</label>
+          <p class="hint">Share your sponsor's mark and Dealer's Notice details once ready.</p>
+          <input class="field" id="f-assay" name="Assay Office registration">
+        </div>
+      </section>
+
+      <!-- Files for your shared folder -->
+      <section class="sec" id="s-files" data-title="Files &amp; photos">
+        <header class="sec-head"><h2>Files for your shared folder</h2></header>
+        <p class="sec-note" id="note-files">Tick each item once it's in your shared folder. No professional photos yet? Note what you have and we'll plan around it or put together a shot list.</p>
+
+        <div class="folder-cta" id="sec10FolderWrap" hidden>
+          <a id="sec10FolderLink" target="_blank" rel="noopener">Open your shared folder to upload files ↗</a>
+        </div>
+
+        <div class="q" id="q-folderlink">
+          <label class="q-label" for="f-folder">Shared folder link</label>
+          <p class="hint">If I've already sent you one, you can leave this blank.</p>
+          <input class="field" id="f-folder" name="Shared folder link" type="url" inputmode="url" placeholder="https://">
+        </div>
+
+        <fieldset class="q">
+          <legend class="q-label">What's in the folder so far?</legend>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Logo files"><span>Logo files <i>SVG or high-res PNG, light and dark versions if available</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Jewellery photos"><span>Jewellery photos <i>Close-ups, worn shots and a few wide landscape shots for page headers</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Behind-the-scenes photos"><span>Behind-the-scenes photos <i>Workbench, tools, sketches, CAD renders, loose stones</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Portrait"><span>A portrait of you <i>At the bench or in natural light</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Short video clips"><span>Short video clips <i>Optional: 5 to 10 seconds of stones catching light or you at the bench</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Packaging photos"><span>Packaging or ring box photos <i>Optional</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Before and after photos"><span>Before/after remodelling, repair or restoration photos <i>Optional</i></span></label>
+            <label class="check"><input type="checkbox" name="Files uploaded" value="Badges and marks"><span>Qualification badges, guild or press logos, Assay Office sponsor's mark</span></label>
+          </div>
+        </fieldset>
+
+        <div class="q">
+          <label class="q-label" for="f-credits">Photo credits &amp; permissions, plus any extra notes for me</label>
+          <p class="hint">Note any photographer credits, and confirm you have commercial permission to use third-party or wedding photos on your website.</p>
+          <textarea class="field" id="f-credits" name="Photo credits and extra notes" rows="3"></textarea>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <section class="send" id="s-send">
+        <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+        <div class="send-row center">
+          <button type="submit" class="cta" id="sendBtn"><span>Send my blueprint</span></button>
+        </div>
+        <p class="small center">
+          Your answers are sent securely to LUNEC and used only to plan and build your website.
+          <button type="button" class="link" data-action="download">Download a copy</button> ·
+          <button type="button" class="link" data-action="print">Print / save as PDF</button> ·
+          <button type="button" class="link" data-action="clear-draft">Clear saved answers</button>
+        </p>
+      </section>
+    </form>
+
+    <!-- Done state -->
+    <section class="done" id="done" hidden tabindex="-1">
+      <h2>Your blueprint is with me.</h2>
+      <p>Thank you! I'll review everything alongside our call notes, then send over your site plan and a one-page visual direction board for sign-off before I build the full pages.</p>
+      <p class="small">Want a copy for your own records? Download it below before closing this tab.</p>
+      <div class="send-row center">
+        <button type="button" class="cta" data-action="download-final"><span>Download a copy of your answers</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© LUNEC <span id="year"></span> · Bespoke websites for creatives</footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STUDIO_EMAIL = 'jamiedamario92@gmail.com';
+      const MIN_PIECES = 3;
+      const MAX_PIECES = 8;
+
+      const form = document.getElementById('blueprint');
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+      const SKIP = new Set(['form-name', 'subject', 'bot-field', 'Edition', 'Prepared for', 'Essentials still blank']);
+
+      // Personal link parameters: ?edition=established&client=...&folder=https://...
+      const params = new URLSearchParams(location.search);
+      const isEstablished = (params.get('edition') || '').trim().toLowerCase() === 'established';
+      const editionName = isEstablished ? 'Established business' : 'First-time business';
+      const client = (params.get('client') || '').trim();
+      const folder = (params.get('folder') || '').trim();
+      const safeFolder = /^https:\/\//i.test(folder) ? folder : '';
+
+      $('#fEdition').value = editionName;
+      $$('[data-edition]').forEach((el) => {
+        const target = el.matches('input') ? el.closest('label') : el;
+        target.hidden = (el.getAttribute('data-edition') === 'established') !== isEstablished;
+      });
+
+      if (isEstablished) {
+        $('#introLede').textContent = 'Thank you for our chat! This questionnaire collects the practical details, creative direction, links and files I need to build your new website. It skips the story and big-picture strategy we already covered.';
+        $('#hint-quals').textContent = "e.g. Goldsmiths' Centre, GIA, FGA, National Association of Jewellers";
+        $('#pg-about-lbl').textContent = 'About / The Maker & Workshop';
+        $('#pg-port-lbl').textContent = 'Portfolio / Featured Commissions';
+        $('#pg-contact-lbl').textContent = 'Contact / Book a Consultation';
+        $('#s-portfolio').setAttribute('data-title', 'Featured commissions');
+        $('#h-portfolio').textContent = 'Featured commissions & packaging';
+        $('#lbl-portfolio').textContent = 'Your featured commissions, 3 to 8 pieces';
+        $('#hint-portfolio').textContent = 'Match each piece to the photo filename in your shared folder. Send extra notes by email if you want to feature more than 8.';
+        $('#h-policies').textContent = 'Reviews, aftercare & policies';
+        $('#lbl-testi').textContent = 'Client reviews (4 to 8 reviews, or a link to Google / Trustpilot)';
+        $('#hint-testi').textContent = 'For each review, note whether we can show the full name, initials only, or a photo.';
+        $('#lbl-press').textContent = 'Press features, awards, stockists or exhibitions';
+        $('#hint-press').textContent = 'Any magazines, blogs, awards, galleries or stockists to display.';
+        $('#hint-location').textContent = 'Full studio address, or town/city with "by appointment only" to keep stock secure.';
+        $('#h-tech').textContent = 'Technical, existing site & legal';
+        $('#lbl-domain').innerHTML = '<span class="ess">Essential</span>Domain name and where it is registered';
+        $('#hint-domain').textContent = 'e.g. 123 Reg, GoDaddy, Squarespace.';
+        $('#lbl-gbp').textContent = 'Do you use Google Analytics, Search Console, Meta Pixel or a Google Business Profile?';
+        $('#hint-gbp').textContent = 'Note whichever ones you have active so I can connect them smoothly.';
+        $('#lbl-footer').textContent = 'Business name, trading address and company number (if Ltd) for the footer';
+        $('#hint-footer').textContent = 'If working from home, let me know if you prefer town/city only on public pages.';
+        $('#note-files').textContent = "Tick each item once it's in your shared folder. If any photography needs refreshing, let me know and we can plan a shoot or shot list.";
+      }
+
+      if (client) $('#fPrepared').value = client;
+      if (safeFolder) {
+        $('#prepFolder').href = safeFolder;
+        $('#sec10FolderLink').href = safeFolder;
+        $('#sec10FolderWrap').hidden = false;
+        $('#q-folderlink').hidden = true;
+      }
+      $('#prepared').hidden = !safeFolder;
+      $('#year').textContent = new Date().getFullYear();
+
+      const slug = (client || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'draft';
+      const KEY = 'lunec-blueprint:' + (isEstablished ? 'est:' : 'ft:') + slug;
+
+      const store = {
+        get: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+        set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
+        clear: () => { try { localStorage.removeItem(KEY); } catch { /* ignore */ } },
+      };
+
+      const shown = (el) => !el.closest('[hidden]');
+      const controls = (root = form) => $$('input, textarea, select', root)
+        .filter((el) => el.name && !SKIP.has(el.name) && el.type !== 'hidden');
+      const hasValue = (el) => (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value.trim() !== '';
+      const checkedValues = (name) => $$('input[name="' + CSS.escape(name) + '"]', form)
+        .filter((el) => el.checked && shown(el))
+        .map((el) => el.value);
+
+      // Portfolio pieces
+      const pieceEls = $$('.piece');
+      let pieceCount = MIN_PIECES;
+      function renderPieces() {
+        pieceEls.forEach((p, i) => {
+          p.hidden = i >= pieceCount;
+          $('.piece-remove', p).hidden = !(i === pieceCount - 1 && pieceCount > MIN_PIECES);
+        });
+        $('[data-action="add-piece"]').hidden = pieceCount >= MAX_PIECES;
+        $('#pieceCount').textContent = pieceCount + ' of up to ' + MAX_PIECES + ' pieces';
+      }
+      function highestFilledPiece() {
+        let hi = 0;
+        pieceEls.forEach((p, i) => { if (controls(p).some(hasValue)) hi = i + 1; });
+        return hi;
+      }
+
+      // Conditional fields & pricing empty state
+      function applyConditions() {
+        $$('[data-show-if]').forEach((el) => {
+          const [fieldName, values] = el.getAttribute('data-show-if').split('=');
+          const wanted = values.split('|');
+          const have = $$('input[name="' + CSS.escape(fieldName) + '"]', form)
+            .filter((i) => i.checked)
+            .map((i) => i.value);
+          const target = el.matches('input') ? el.closest('label') : el;
+          target.hidden = !wanted.some((w) => have.includes(w));
+        });
+        const emptyTip = $('#pricesEmpty');
+        if (emptyTip) emptyTip.hidden = checkedValues('Services offered').length > 0;
+      }
+
+      // Essentials & progress
+      const essentials = $$('[data-essential]');
+      essentials.forEach((q, i) => { if (!q.id) q.id = 'ess-' + i; });
+
+      function essentialDone(q) {
+        const mode = q.getAttribute('data-essential-mode');
+        if (mode === 'vibes') return $$('.vibe', q).every((v) => $$('input[type="radio"]', v).some((r) => r.checked));
+        if (mode === 'prices') return $$('input:not([type="radio"])', q).some((el) => shown(el) && hasValue(el));
+        return controls(q).some((el) => shown(el) && hasValue(el));
+      }
+      const missingEssentials = () => essentials.filter((q) => shown(q) && !essentialDone(q));
+
+      function updateProgress() {
+        const active = essentials.filter(shown);
+        let done = 0;
+        active.forEach((q) => {
+          const ok = essentialDone(q);
+          q.classList.toggle('is-done', ok);
+          if (ok) { done++; q.classList.remove('flag'); }
+        });
+        $('#essDone').textContent = done;
+        $('#essTotal').textContent = active.length;
+        $('#essCount').classList.toggle('complete', done === active.length);
+        $('#progressBar').style.width = (active.length ? (done / active.length) * 100 : 0) + '%';
+        updateIndex();
+      }
+
+      // Sidebar index
+      const sections = $$('.sec');
+      function buildIndex() {
+        const ol = $('#indexList');
+        ol.innerHTML = '';
+        sections.filter(shown).forEach((s) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + s.id;
+          a.setAttribute('data-for', s.id);
+          a.innerHTML = '<span class="dia" aria-hidden="true"></span>';
+          a.appendChild(document.createTextNode(s.getAttribute('data-title')));
+          li.appendChild(a);
+          ol.appendChild(li);
+        });
+      }
+      function updateIndex() {
+        $$('#indexList a').forEach((a) => {
+          const s = document.getElementById(a.getAttribute('data-for'));
+          const touched = controls(s).some((el) => shown(el) && hasValue(el));
+          const ess = essentials.filter((q) => s.contains(q) && shown(q));
+          a.classList.toggle('touched', touched);
+          a.classList.toggle('complete', touched && ess.every(essentialDone));
+        });
+      }
+      function syncActiveIndex() {
+        const visible = sections.filter(shown);
+        if (!visible.length) return;
+        let currentId = visible[0].id;
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+          currentId = visible[visible.length - 1].id;
+        } else {
+          for (const s of visible) {
+            if (s.getBoundingClientRect().top <= 160) currentId = s.id;
+          }
+        }
+        $$('#indexList a').forEach((a) => a.classList.toggle('current', a.getAttribute('data-for') === currentId));
+      }
+      let scrollTicking = false;
+      window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => { syncActiveIndex(); scrollTicking = false; });
+      }, { passive: true });
+
+      // Textarea auto-grow fallback
+      const nativeGrow = window.CSS && CSS.supports && CSS.supports('field-sizing', 'content');
+      const grow = (t) => { if (nativeGrow) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };
+      const growAll = () => $$('textarea.field').forEach(grow);
+
+      // Local autosave
+      let saveTimer;
+      let dirty = false;
+      const saveState = $('#saveState');
+      function serialize() {
+        const data = {};
+        controls().forEach((el) => {
+          if (el.type === 'checkbox') {
+            data[el.name] = data[el.name] || [];
+            if (el.checked) data[el.name].push(el.value);
+          } else if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+          } else {
+            data[el.name] = el.value;
+          }
+        });
+        return { v: 1, savedAt: Date.now(), pieces: pieceCount, data };
+      }
+      function restore(saved) {
+        if (!saved || !saved.data) return;
+        const { data } = saved;
+        controls().forEach((el) => {
+          const v = data[el.name];
+          if (v === undefined) return;
+          if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+          else if (el.type === 'radio') el.checked = v === el.value;
+          else el.value = v;
+        });
+        pieceCount = Math.min(MAX_PIECES, Math.max(MIN_PIECES, saved.pieces || 0, highestFilledPiece()));
+      }
+      const stamp = (ts) => new Date(ts).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+      function saveNow() {
+        dirty = false;
+        const snap = serialize();
+        saveState.textContent = store.set(snap)
+          ? 'Saved · ' + stamp(snap.savedAt)
+          : 'Autosave unavailable, download a copy before closing';
+      }
+      function queueSave() {
+        dirty = true;
+        clearTimeout(saveTimer);
+        saveState.textContent = 'Saving…';
+        saveTimer = setTimeout(saveNow, 450);
+      }
+
+      // Plain-text export
+      function textExport() {
+        const out = ['LUNEC · The Blueprint · Client questionnaire (' + editionName + ')'];
+        if (client) out.push('Prepared for: ' + client);
+        out.push('Copy made: ' + new Date().toLocaleString('en-GB'), '');
+        sections.filter(shown).forEach((s) => {
+          out.push('==== ' + $('h2', s).textContent + ' ====', '');
+          const seen = new Set();
+          controls(s).filter(shown).forEach((el) => {
+            if (seen.has(el.name)) return;
+            seen.add(el.name);
+            const v = (el.type === 'checkbox' || el.type === 'radio')
+              ? checkedValues(el.name).join(', ')
+              : el.value.trim();
+            out.push(el.name + ':', '  ' + (v ? v.replace(/\n/g, '\n  ') : 'None'), '');
+          });
+        });
+        return out.join('\n');
+      }
+      function download(text) {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'LUNEC-blueprint-' + slug + '-' + new Date().toISOString().slice(0, 10) + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+
+      // Netlify Forms submission
+      let lastCopy = '';
+      const statusEl = $('#formStatus');
+      const sendBtn = $('#sendBtn');
+      const navSendBtn = $('#navSendBtn');
+      function setStatus(html, isError) {
+        statusEl.innerHTML = html;
+        statusEl.classList.toggle('error', !!isError);
+      }
+      function validateContact() {
+        const name = form.elements['Your name'];
+        const email = form.elements['Your email'];
+        const bad = !name.value.trim() ? name : (!email.value.trim() || !email.checkValidity()) ? email : null;
+        if (!bad) return true;
+        bad.closest('.q').classList.add('flag');
+        setStatus(bad === name
+          ? 'Please add your name at the top so I know who this is from.'
+          : 'Please add a valid email address at the top.', true);
+        bad.focus();
+        return false;
+      }
+      function buildPayload(missing) {
+        const p = new URLSearchParams();
+        const biz = (form.elements['Business name and tagline'].value.split('\n')[0] || '').trim();
+        p.append('form-name', form.getAttribute('name'));
+        p.append('subject', 'Blueprint questionnaire (' + editionName + '): ' + (biz || form.elements['Your name'].value.trim() || client || 'new client'));
+        p.append('Edition', editionName);
+        p.append('bot-field', form.elements['bot-field'].value);
+        if (client) p.append('Prepared for', client);
+        if (missing.length) p.append('Essentials still blank', missing.map((q) => q.getAttribute('data-essential')).join(', '));
+        const seen = new Set();
+        controls().filter(shown).forEach((el) => {
+          if (seen.has(el.name)) return;
+          seen.add(el.name);
+          const v = (el.type === 'checkbox' || el.type === 'radio')
+            ? checkedValues(el.name).join(', ')
+            : el.value.trim();
+          if (v) p.append(el.name, v);
+        });
+        return p;
+      }
+      function send() {
+        const missing = missingEssentials();
+        sendBtn.disabled = true;
+        sendBtn.firstElementChild.textContent = 'Sending…';
+        if (navSendBtn) { navSendBtn.disabled = true; navSendBtn.firstElementChild.textContent = 'Sending…'; }
+        setStatus('');
+        fetch(location.pathname || '/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: buildPayload(missing).toString(),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            lastCopy = textExport();
+            clearTimeout(saveTimer);
+            dirty = false;
+            store.clear();
+            form.hidden = true;
+            if (navSendBtn) navSendBtn.hidden = true;
+            $('#done').hidden = false;
+            saveState.textContent = 'Sent';
+            window.scrollTo(0, 0);
+            $('#done').focus();
+          })
+          .catch(() => {
+            setStatus(
+              'Sorry, that didn\'t send. Your answers are still saved on this device. Try again in a moment, or ' +
+              '<button type="button" class="link" data-action="download">download a copy</button> and email it to ' +
+              '<a href="mailto:' + STUDIO_EMAIL + '">' + STUDIO_EMAIL + '</a>.',
+              true
+            );
+          })
+          .finally(() => {
+            sendBtn.disabled = false;
+            sendBtn.firstElementChild.textContent = 'Send my blueprint';
+            if (navSendBtn) { navSendBtn.disabled = false; navSendBtn.firstElementChild.textContent = 'Send blueprint'; }
+          });
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateContact()) return;
+        send();
+      });
+
+      form.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !/checkbox|radio|submit/.test(e.target.type)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-action');
+        if (act === 'download') download(textExport());
+        else if (act === 'download-final') download(lastCopy || textExport());
+        else if (act === 'nav-send') {
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else sendBtn.click();
+        }
+        else if (act === 'print') { growAll(); window.print(); }
+        else if (act === 'clear-draft') {
+          if (!confirm('Clear all saved answers for this questionnaire on this device?')) return;
+          clearTimeout(saveTimer);
+          dirty = false;
+          store.clear();
+          form.reset();
+          pieceCount = MIN_PIECES;
+          renderPieces();
+          applyConditions();
+          buildIndex();
+          updateProgress();
+          syncActiveIndex();
+          growAll();
+          setStatus('');
+          saveState.textContent = 'Not started';
+          window.scrollTo(0, 0);
+        }
+        else if (act === 'add-piece' && pieceCount < MAX_PIECES) {
+          pieceCount++;
+          renderPieces();
+          updateProgress();
+          saveNow();
+          const first = $('input', pieceEls[pieceCount - 1]);
+          if (first) first.focus();
+        } else if (act === 'remove-piece' && pieceCount > MIN_PIECES) {
+          controls(pieceEls[pieceCount - 1]).forEach((el) => { el.value = ''; });
+          pieceCount--;
+          renderPieces();
+          updateProgress();
+          saveNow();
+        }
+      });
+
+      function onChange(e) {
+        if (e.target.matches('textarea')) grow(e.target);
+        const q = e.target.closest('.q');
+        if (q) q.classList.remove('flag');
+        if (e.target.name === 'Services offered') { applyConditions(); buildIndex(); }
+        updateProgress();
+        queueSave();
+      }
+      form.addEventListener('input', onChange);
+      form.addEventListener('change', onChange);
+
+      // Save straight away when the tab is hidden or closed, if there are unsaved changes
+      function flushSave() {
+        if (form.hidden || !dirty) return;
+        clearTimeout(saveTimer);
+        saveNow();
+      }
+      window.addEventListener('pagehide', flushSave);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+
+      // Coming back with the browser's Back button (bfcache) can restore stale field state,
+      // so re-apply saved answers and refresh conditional sections
+      window.addEventListener('pageshow', (e) => {
+        if (!e.persisted || form.hidden) return;
+        const latest = store.get();
+        if (latest) restore(latest);
+        renderPieces();
+        applyConditions();
+        buildIndex();
+        updateProgress();
+        syncActiveIndex();
+        growAll();
+      });
+
+      // Init
+      const saved = store.get();
+      restore(saved);
+      renderPieces();
+      applyConditions();
+      buildIndex();
+      updateProgress();
+      syncActiveIndex();
+      growAll();
+      if (saved && saved.savedAt) saveState.textContent = 'Saved · ' + stamp(saved.savedAt);
+    })();
+  </script>
+</body>
+</html>
